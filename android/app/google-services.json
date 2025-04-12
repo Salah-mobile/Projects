@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "919554762140",
+    "project_id": "yallalearn-65642",
+    "storage_bucket": "yallalearn-65642.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:919554762140:android:49867324d17a2d3d941459",
+        "android_client_info": {
+          "package_name": "com.example.yallalearn"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1-7COdYdX3FuFTbynaQ4URJfrWcLzSCg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

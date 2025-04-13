@@ -80,8 +80,8 @@ class ChoseRole extends StatelessWidget {
                     color:
                         Colors
                             .green
-                            .shade300, // Change this to any color you like
-                    width: 3, // Adjust the width of the border
+                            .shade300, 
+                    width: 3, 
                   ),
                 ),
               ),

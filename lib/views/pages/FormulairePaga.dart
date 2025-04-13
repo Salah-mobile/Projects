@@ -10,15 +10,11 @@ class Formulairepage extends StatefulWidget {
 
 class _FormulairepageState extends State<Formulairepage> {
   TextEditingController emailLogin = TextEditingController();
-    TextEditingController emailUsing = TextEditingController();
-      TextEditingController passwordLogin = TextEditingController();
-            TextEditingController passwordUsing = TextEditingController();
-                  TextEditingController passwordUsinConfirm = TextEditingController();
+  TextEditingController emailUsing = TextEditingController();
+  TextEditingController passwordLogin = TextEditingController();
+  TextEditingController passwordUsing = TextEditingController();
+  TextEditingController passwordUsinConfirm = TextEditingController();
   TextEditingController UserName = TextEditingController();
-
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -169,14 +165,7 @@ class _FormulairepageState extends State<Formulairepage> {
                                 Center(
                                   child: MaterialButton(
                                     height: 40,
-                                    onPressed: () {
-
-
-
-   
-
-
-                                    },
+                                    onPressed: () {},
                                     minWidth: 200,
                                     child: Text(
                                       "Login",
@@ -361,7 +350,12 @@ class _FormulairepageState extends State<Formulairepage> {
                                 Center(
                                   child: MaterialButton(
                                     height: 40,
-                                    onPressed: () {},
+                                    onPressed: () {
+                                      Navigator.pushReplacementNamed(
+                                        context,
+                                        "/Acceuil",
+                                      );
+                                    },
                                     minWidth: 200,
                                     child: Text(
                                       "Sign up",

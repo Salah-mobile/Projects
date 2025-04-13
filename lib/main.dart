@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:yallalearn/views/pages/AcceuilPage.dart';
 import 'package:yallalearn/views/pages/intro_page.dart';
 
 void main() async {
@@ -24,7 +25,8 @@ class MyApp extends StatelessWidget {
         }
       });
     }
-
-    return MaterialApp(debugShowCheckedModeBanner: false, home: IntroPage());
+    return MaterialApp(debugShowCheckedModeBanner: false, home: IntroPage(),routes: {
+      '/Acceuil':(context)=>Acceuilpage(),
+    },);
   }
 }

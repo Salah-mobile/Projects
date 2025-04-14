@@ -1,12 +1,26 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:toastification/toastification.dart';
 import 'package:yallalearn/views/pages/AcceuilPage.dart';
+import 'package:yallalearn/views/pages/ChoseRole.dart';
+import 'package:yallalearn/views/pages/FormulairePaga.dart';
+import 'package:yallalearn/views/pages/homePage.dart';
 import 'package:yallalearn/views/pages/intro_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: FirebaseOptions(
+      authDomain: "yallalearn-65642.firebaseapp.com",
+      storageBucket: "yallalearn-65642.appspot.com",
+
+      apiKey: "AIzaSyC1-7COdYdX3FuFTbynaQ4URJfrWcLzSCg",
+      appId: "1:919554762140:android:49867324d17a2d3d941459",
+      messagingSenderId: "919554762140",
+      projectId: "yallalearn-65642",
+    ),
+  );
   runApp(const MyApp());
 }
 
@@ -19,14 +33,34 @@ class MyApp extends StatelessWidget {
     void initState() {
       FirebaseAuth.instance.authStateChanges().listen((User? user) {
         if (user == null) {
-          print('User is currently signed out!');
+          toastification.show(
+            type: ToastificationType.error,
+
+            context: context, // optional if you use ToastificationWrapper
+            title: Text("User is currently signed out!"),
+            autoCloseDuration: const Duration(seconds: 5),
+          );
         } else {
-          print('User is signed in!');
+          toastification.show(
+            type: ToastificationType.error,
+
+            context: context, // optional if you use ToastificationWrapper
+            title: Text("User is signed in!"),
+            autoCloseDuration: const Duration(seconds: 5),
+          );
         }
       });
     }
-    return MaterialApp(debugShowCheckedModeBanner: false, home: IntroPage(),routes: {
-      '/Acceuil':(context)=>Acceuilpage(),
-    },);
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: IntroPage(),
+      routes: {
+        "SplashScren": (context) => ChoseRole(),
+        "LoginUsing": (context) => Formulairepage(),
+        "HomePage": (context) => HomepageContent(),
+        '/Acceuil': (context) => Acceuilpage(),
+      },
+    );
   }
 }

@@ -1,5 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:toastification/toastification.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 
 class Formulairepage extends StatefulWidget {
   const Formulairepage({super.key});
@@ -16,6 +21,95 @@ class _FormulairepageState extends State<Formulairepage> {
   TextEditingController passwordUsinConfirm = TextEditingController();
   TextEditingController UserName = TextEditingController();
 
+  // signin width google
+  Future signInWithGoogle() async {
+    try {
+      // بدء عملية تسجيل الدخول باستخدام Google
+      final GoogleSignIn googleSignIn = GoogleSignIn(
+        clientId:
+            "919554762140-4v6gkh76cf8e7pbenu4mmfko47klk3h8.apps.googleusercontent.com",
+      );
+      final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+
+      if (googleUser == null) {
+        toastification.show(
+          type: ToastificationType.error, 
+          context: context, // optional if you use ToastificationWrapper
+          title: Text('تم إلغاء تسجيل الدخول من قبل المستخدم'),
+          autoCloseDuration: const Duration(seconds: 5),
+        );
+        return;
+      }
+
+      // الحصول على تفاصيل المصادقة من الطلب
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      // إنشاء بيانات الاعتماد
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // تسجيل الدخول باستخدام بيانات الاعتماد
+      await FirebaseAuth.instance.signInWithCredential(credential);
+
+      // التوجيه إلى صفحة "الصفحة الرئيسية" بعد تسجيل الدخول
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil("HomePage", (route) => false);
+    } catch (error) {
+      toastification.show(
+          type: ToastificationType.error, 
+
+        context: context, // optional if you use ToastificationWrapper
+        title: Text("حدث خطأ أثناء تسجيل الدخول باستخدام Google: $error"),
+        autoCloseDuration: const Duration(seconds: 5),
+      );
+    }
+  }
+
+  // signin with facebook
+  Future<void> signInWithFacebook() async {
+    try {
+      final LoginResult loginResult = await FacebookAuth.instance.login();
+
+      if (loginResult.status == LoginStatus.success) {
+        // إذا تم تسجيل الدخول بنجاح، اعرض بيانات الحسابات المتاحة
+        final OAuthCredential facebookAuthCredential =
+            FacebookAuthProvider.credential(loginResult.accessToken!.token);
+
+        await FirebaseAuth.instance.signInWithCredential(
+          facebookAuthCredential,
+        );
+
+        // التوجيه إلى الصفحة الرئيسية بعد تسجيل الدخول
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil("HomePage", (route) => false);
+      } else {
+        // إذا فشل أو ألغى المستخدم العملية، يمكن عرض رسالة أو نافذة لتسجيل الدخول
+        toastification.show(
+          type: ToastificationType.error, 
+
+          context: context,
+          title: const Text("تم إلغاء تسجيل الدخول أو فشلت العملية"),
+          autoCloseDuration: const Duration(seconds: 5),
+        );
+      }
+    } catch (error) {
+      // في حال حدوث خطأ فعلي أثناء عملية تسجيل الدخول
+      toastification.show(
+        type: ToastificationType.error, 
+ 
+
+        context: context,
+        title: Text("حدث خطأ أثناء تسجيل الدخول: $error"),
+        autoCloseDuration: const Duration(seconds: 5),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,7 +117,7 @@ class _FormulairepageState extends State<Formulairepage> {
       body: Column(
         children: [
           Center(
-            child: Image.asset("assets/images/yallalearnlogo.jpg", height: 230),
+            //     child: Image.asset("assets/images/yallalearnlogo.jpg", height: 230),
           ),
           Container(
             decoration: BoxDecoration(
@@ -145,11 +239,51 @@ class _FormulairepageState extends State<Formulairepage> {
                                   ),
                                 ),
                                 SizedBox(height: 10),
+
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     GestureDetector(
-                                      onTap: () {},
+                                      onTap: () async {
+                                        if (emailLogin.text == "") {
+                                          toastification.show(
+                                            context:
+                                                context, // optional if you use ToastificationWrapper
+                                            title: Text('please entrer email.'),
+                                            autoCloseDuration: const Duration(
+                                              seconds: 5,
+                                            ),
+                                          );
+                                          return;
+                                        } else {
+                                          try {
+                                            await FirebaseAuth.instance
+                                                .sendPasswordResetEmail(
+                                                  email: emailLogin.text,
+                                                );
+
+                                            toastification.show(
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                'arsalna lyan en email.',
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 7,
+                                              ),
+                                            );
+                                          } catch (e) {
+                                            toastification.show(
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text('email not fond'),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 7,
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      },
                                       child: Text(
                                         "Forget password ?",
                                         style: TextStyle(
@@ -165,7 +299,77 @@ class _FormulairepageState extends State<Formulairepage> {
                                 Center(
                                   child: MaterialButton(
                                     height: 40,
-                                    onPressed: () {},
+                                    onPressed: () async {
+                                      if (emailLogin.text.isNotEmpty ||
+                                          passwordLogin.text.isNotEmpty) {
+                                        try {
+                                          final credential = await FirebaseAuth
+                                              .instance
+                                              .signInWithEmailAndPassword(
+                                                email: emailLogin.text,
+                                                password: passwordLogin.text,
+                                              );
+                                          if (credential.user!.emailVerified) {
+                                            Navigator.of(
+                                              context,
+                                            ).pushReplacementNamed("HomePage");
+                                          } else {
+                                            FirebaseAuth.instance.currentUser!
+                                                .sendEmailVerification();
+                                            toastification.show(
+                                                        type: ToastificationType.error, 
+
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                'please verifier email',
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 5,
+                                              ),
+                                            );
+                                          }
+                                        } on FirebaseAuthException catch (e) {
+                                          if (e.code == 'user-not-found') {
+                                            toastification.show(
+                                                        type: ToastificationType.error, 
+
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                'No user found for that email.',
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 5,
+                                              ),
+                                            );
+                                          } else if (e.code ==
+                                              'wrong-password') {
+                                            toastification.show(
+                                                        type: ToastificationType.error, 
+
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                'Wrong password provided for that user.',
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 5,
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      } else {
+                                        toastification.show(
+                                          context:
+                                              context, // optional if you use ToastificationWrapper
+                                          title: Text("entrer tout les champ"),
+                                          autoCloseDuration: const Duration(
+                                            seconds: 5,
+                                          ),
+                                        );
+                                      }
+                                    },
                                     minWidth: 200,
                                     child: Text(
                                       "Login",
@@ -190,7 +394,10 @@ class _FormulairepageState extends State<Formulairepage> {
                                         size: 30,
                                         color: Colors.white,
                                       ),
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        //facebook
+                                        signInWithFacebook();
+                                      },
                                     ),
                                     IconButton(
                                       icon: FaIcon(
@@ -198,7 +405,7 @@ class _FormulairepageState extends State<Formulairepage> {
                                         color: Colors.white,
                                       ), // Google icon from FontAwesome
                                       onPressed: () {
-                                        // Handle Google icon tap here
+                                        signInWithGoogle();
                                       },
                                     ),
                                   ],
@@ -350,11 +557,89 @@ class _FormulairepageState extends State<Formulairepage> {
                                 Center(
                                   child: MaterialButton(
                                     height: 40,
-                                    onPressed: () {
-                                      Navigator.pushReplacementNamed(
-                                        context,
-                                        "/Acceuil",
-                                      );
+                                    onPressed: () async {
+                                      if(passwordUsing.text != passwordUsinConfirm){
+                                        toastification.show(
+                                              type: ToastificationType.error, 
+
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                "The password no confirme.",
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 5,
+                                              ),
+                                            );
+
+                                      }
+                                      if (emailUsing.text.isNotEmpty &&
+                                          UserName.text.isNotEmpty &&
+                                          passwordUsing.text.isNotEmpty &&
+                                          passwordUsinConfirm.text.isNotEmpty) {
+                                        try {
+                                          final credential = await FirebaseAuth
+                                              .instance
+                                              .createUserWithEmailAndPassword(
+                                                email: emailUsing.text,
+                                                password: passwordUsing.text,
+                                              );
+                                          FirebaseAuth.instance.currentUser!
+                                              .sendEmailVerification();
+                                          Navigator.of(
+                                            context,
+                                          ).pushReplacementNamed("LoginUsing");
+                                        } on FirebaseAuthException catch (e) {
+                                          if (e.code == 'weak-password') {
+                                            toastification.show(
+                                              type: ToastificationType.error, 
+
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                "The password provided is too weak.",
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 5,
+                                              ),
+                                            );
+                                          } else if (e.code ==
+                                              'email-already-in-use') {
+                                            toastification.show(
+                                                        type: ToastificationType.error, 
+                                              context:
+                                                  context, // optional if you use ToastificationWrapper
+                                              title: Text(
+                                                "The account already exists for that email.",
+                                              ),
+                                              autoCloseDuration: const Duration(
+                                                seconds: 5,
+                                              ),
+                                            );
+                                          }
+                                        } catch (e) {
+                                          toastification.show(
+                                                      type: ToastificationType.error, 
+                                            context:
+                                                context, // optional if you use ToastificationWrapper
+                                            title: Text("$e"),
+                                            autoCloseDuration: const Duration(
+                                              seconds: 5,
+                                            ),
+                                          );
+                                        }
+                                      } else {
+                                        toastification.show(
+                                                    type: ToastificationType.error, 
+
+                                          context:
+                                              context, // optional if you use ToastificationWrapper
+                                          title: Text("entrer tout les champ"),
+                                          autoCloseDuration: const Duration(
+                                            seconds: 5,
+                                          ),
+                                        );
+                                      }
                                     },
                                     minWidth: 200,
                                     child: Text(

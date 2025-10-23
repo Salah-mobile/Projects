@@ -1,9 +1,45 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:yallalearn/views/pages/AboutUsPage.dart';
+import 'package:yallalearn/views/pages/HelpSupportPage.dart';
+import 'package:yallalearn/views/pages/Settings.dart';
+import 'package:yallalearn/views/pages/intro_page.dart';
 
-class MyDrawer extends StatelessWidget {
+class MyDrawer extends StatefulWidget {
   const MyDrawer({super.key});
+
+  @override
+  State<MyDrawer> createState() => _MyDrawerState();
+}
+
+class _MyDrawerState extends State<MyDrawer> {
+  String? userName;
+  String? imageUserUrl;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+
+    fetchUserName();
+  }
+
+  void fetchUserName() async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+
+    final docSnapshot =
+        await FirebaseFirestore.instance.collection('User').doc(uid).get();
+
+    if (docSnapshot.exists) {
+      final data = docSnapshot.data();
+      setState(() {
+        userName = data?['UserName'];
+        imageUserUrl = data?['ImageUrl'];
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,10 +47,8 @@ class MyDrawer extends StatelessWidget {
       backgroundColor: Color(0xFF1E3A8A),
       child: SafeArea(
         child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment.spaceBetween, // 👈 THIS is the main column
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Top Section
             Column(
               children: [
                 DrawerHeader(
@@ -22,9 +56,10 @@ class MyDrawer extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(100),
-                        child: Image.asset(
-                          "assets/images/yallalearnlogo.jpg",
+                        child: Image.network(
+                          "$imageUserUrl",
                           height: 60,
+                          width: 60,
                         ),
                       ),
                       SizedBox(width: 30),
@@ -32,7 +67,7 @@ class MyDrawer extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            "Yousef Saymon",
+                            "$userName",
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
@@ -47,28 +82,46 @@ class MyDrawer extends StatelessWidget {
                 SizedBox(height: 50),
                 Padding(
                   padding: const EdgeInsets.only(left: 30),
-                  child: ListTile(
-                    title: Text(
-                      "About Us",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => AboutUsPage()),
+                      );
+                    },
+                    child: ListTile(
+                      title: Text(
+                        "About Us",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
+                      leading: Icon(Icons.info, color: Colors.white),
                     ),
-                    leading: Icon(Icons.info, color: Colors.white),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 30),
-                  child: ListTile(
-                    title: Text(
-                      "Help & Support",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => HelpSupportPage(),
+                        ),
+                      );
+                    },
+                    child: ListTile(
+                      title: Text(
+                        "Help & Support",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
+                      leading: Icon(Icons.help_outline, color: Colors.white),
                     ),
-                    leading: Icon(Icons.help_outline, color: Colors.white),
                   ),
                 ),
               ],
@@ -79,37 +132,52 @@ class MyDrawer extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 30),
-                  child: ListTile(
-                    title: Text(
-                      "Settings",
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w500,
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => SettingsPage()),
+                      );
+                    },
+                    child: ListTile(
+                      title: Text(
+                        "Settings",
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
+                      leading: Icon(Icons.settings, color: Colors.grey),
                     ),
-                    leading: Icon(Icons.settings, color: Colors.grey),
                   ),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 30),
-                  child: ListTile(
-                    title: Text(
-                      "Logout",
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontWeight: FontWeight.w500,
+                  child: GestureDetector(
+                    child: ListTile(
+                      leading: const Icon(Icons.logout, color: Colors.red),
+                      title: const Text(
+                        "Logout",
+                        style: TextStyle(color: Colors.red),
                       ),
-                    ),
-                    leading: IconButton(
-                      icon: Icon(Icons.login),
-                      color: Colors.grey,
-                      onPressed: () async {
+                      onTap: () async {
                         GoogleSignIn googleSignIn = GoogleSignIn();
-                        googleSignIn.disconnect();
+
+                        try {
+                          if (await googleSignIn.isSignedIn()) {
+                            await googleSignIn.disconnect();
+                          }
+                        } catch (e) {
+                          print("GoogleSignIn disconnect error: $e");
+                        }
+
                         await FirebaseAuth.instance.signOut();
-                        Navigator.of(context).pushNamedAndRemoveUntil(
-                          "LoginUsing",
-                          (Route) => false,
+
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) => const IntroPage(),
+                          ),
+                          (Route<dynamic> route) => false,
                         );
                       },
                     ),

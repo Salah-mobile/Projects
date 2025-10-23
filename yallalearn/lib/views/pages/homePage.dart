@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yallalearn/modele/category.dart';
+import 'package:yallalearn/modele/Category.dart';
 import 'package:yallalearn/views/widget/buttonPlace.dart';
 import 'package:yallalearn/views/widget/placecoure.dart';
 
@@ -11,12 +11,30 @@ class HomepageContent extends StatefulWidget {
 }
 
 class _HomepageContentState extends State<HomepageContent> {
+  final CategoryService _categoryService = CategoryService();
+  List<String> _allCategories = [];
+  String? _selectedCategory;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      addAllDefaultCategories(context);
-    });
+    _loadAllCategories();
+  }
+
+  Future<void> _loadAllCategories() async {
+    try {
+      final categoriesStream = _categoryService.getCategoriesStream();
+      final categoriesList =
+          await categoriesStream.first; // take first value from the stream
+      setState(() {
+        _allCategories = categoriesList;
+        if (_allCategories.isNotEmpty) {
+          _selectedCategory = _allCategories.first;
+        }
+      });
+    } catch (e) {
+      debugPrint("Error loading categories: $e");
+    }
   }
 
   @override
@@ -27,65 +45,60 @@ class _HomepageContentState extends State<HomepageContent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            const Text(
               "Learn for free – all courses available at no cost!",
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
             ),
-            SizedBox(height: 20),
-            Text(
-              "With our app, you can access high-quality courses anytime, anywhere — completely free. Start learning new skills, boost your career, or explore your passions today.",
+            const SizedBox(height: 20),
+            const Text(
+              "With our app, you can access high-quality courses anytime, anywhere — completely free.",
               style: TextStyle(fontSize: 15, wordSpacing: 5, height: 2),
             ),
-            SizedBox(height: 20),
-            Text(
+            const SizedBox(height: 20),
+            const Text(
               "Catégories",
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
             ),
-            SizedBox(height: 20),
-            StreamBuilder<List<String>>(
-              stream: getCategoriesStream(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return CircularProgressIndicator();
-                }
-
-                if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Text("No categories available.");
-                }
-
-                var categories = snapshot.data!;
-
-                return SizedBox(
+            const SizedBox(height: 20),
+            _allCategories.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : SizedBox(
                   height: 50,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: categories.length,
+                    itemCount: _allCategories.length,
                     itemBuilder: (context, index) {
+                      final categoryName = _allCategories[index];
                       return Padding(
                         padding: const EdgeInsets.only(right: 8.0),
-                        child: Buttonplace(text: categories[index]),
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedCategory = categoryName;
+                            });
+                          },
+                          child: Buttonplace(
+                            text: categoryName,
+                            isSelected: _selectedCategory == categoryName,
+                          ),
+                        ),
                       );
                     },
                   ),
-                );
-              },
-            ),
-            SizedBox(height: 20),
-            Text(
+                ),
+            const SizedBox(height: 20),
+            const Text(
               "Nos formations populaires",
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
             ),
-            SizedBox(height: 30),
-            SizedBox(
-              height: 300,
-              child: ListView.builder(
-                scrollDirection: Axis.vertical,
-                itemCount: 5,
-                itemBuilder: (context, index) {
-                  return Placecoure(categorie: "Sample Category");
-                },
+            const SizedBox(height: 30),
+            if (_selectedCategory != null)
+              SingleChildScrollView(
+                child: Placecoure(
+                  categorieName:
+                      _selectedCategory!, // Pass the selected category name
+                ),
               ),
-            ),
           ],
         ),
       ),

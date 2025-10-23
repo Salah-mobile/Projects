@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:yallalearn/pagesFormateur/LogineUsingFormateur.dart';
 import 'package:yallalearn/views/pages/FormulairePaga.dart';
 
 class ChoseRole extends StatelessWidget {
@@ -35,7 +36,14 @@ class ChoseRole extends StatelessWidget {
 
             Center(
               child: MaterialButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LogineUsingFormateur(),
+                    ),
+                  );
+                },
                 child: Text(
                   "Teacher",
                   style: TextStyle(
@@ -76,13 +84,7 @@ class ChoseRole extends StatelessWidget {
                 height: 50,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(7),
-                  side: BorderSide(
-                    color:
-                        Colors
-                            .green
-                            .shade300, 
-                    width: 3, 
-                  ),
+                  side: BorderSide(color: Colors.green.shade300, width: 3),
                 ),
               ),
             ),
